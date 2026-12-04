@@ -99,6 +99,8 @@ def test_load_reminders_reads_old_entries_as_telegram():
         [make_reminder(id=1), make_reminder(id=1, chat_id=99)],  # shared id
         [make_reminder(interval_seconds=10 ** 400)],      # due_at() would overflow
         [make_reminder(last_reset=float("inf"))],         # JSON Infinity
+        [make_reminder(alerting="false")],                # F-071: truthy string
+        [make_reminder(last_missed_log="x")],             # F-071: breaks retries
         {"reminders": [make_reminder()]},                 # store without next_id
         {"next_id": 0, "reminders": [make_reminder()]},   # counter out of range
         {"next_id": 2, "reminders": "nope"},              # reminders not a list
