@@ -372,6 +372,15 @@ def valid_reminder(entry):
         # {"id": true} and leave the breakage for later.
         if isinstance(value, bool) or not isinstance(value, types):
             return False
+    # Optional fields the loop reads, when present, must have their type too:
+    # a hand-edited "alerting": "false" is truthy and silenced the reminder for
+    # good, and a non-numeric last_missed_log raised on every retry, ending
+    # each tick before the other due reminders were sent.
+    if not isinstance(entry.get("alerting", False), bool):
+        return False
+    last_missed = entry.get("last_missed_log", 0)
+    if isinstance(last_missed, bool) or not isinstance(last_missed, (int, float)):
+        return False
     # The due time must be a real number. A huge interval (saved before
     # parse_interval had a cap) overflows the float addition, and JSON's
     # Infinity/NaN get through the type check above; either way every due_at()
